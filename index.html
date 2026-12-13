@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A p5.js sketch that finds an image on Wikimedia Commons and draws it.">
+  <title>p5.commons | A small p5.js sketch</title>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
+  <script defer src="p5.commons.js?v=2"></script>
+  <script defer src="sketch.js?v=2"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>p5.commons</h1>
+      <p>One Commons image in a p5.js sketch.</p>
+    </header>
+    <p id="controls"><a id="surprise" href="#surprise">Surprise me</a></p>
+    <div id="canvas"></div>
+    <p id="status" role="status">Waiting for the sketch.</p>
+    <p id="credit"></p>
+    <nav aria-label="Sketch files">
+      <a href="sketch.js">Read sketch.js</a>
+      <a href="sketch.js" download>Download sketch</a>
+      <a href="p5.commons.js" download>Download library</a>
+      <a href="../p5.commons_v1/">Version 1</a>
+    </nav>
+    <p class="note">Change <code>term</code> in <code>sketch.js</code> and run it again. The Commons record stays in <code>found</code>.</p>
+    <nav aria-label="Small sketches">
+      <a href="examples/one_image/">One image</a>
+      <a href="examples/one_at_random/">One at random</a>
+      <a href="examples/grid_3x3/">A 3 × 3 grid</a>
+      <a href="examples/fill_the_canvas/">Fill the canvas</a>
+    </nav>
+    <noscript>This sketch needs JavaScript to run.</noscript>
+  </main>
+</body>
+</html>
