@@ -19,13 +19,40 @@ async function setup() {
 
 Search Wikimedia Commons from a p5.js 2.x sketch and get a `p5.Image`. Draw it, sample pixels, apply filters or use it as a texture. Its Commons record lives on `img.commons`.
 
+## Image metadata
+
+`loadCommons()` keeps the image and its metadata together. Try this inside `async setup()`.
+
+```js
+const found = await loadCommons("cyanotype");
+if (found) {
+  console.info({
+    author: found.commons.author,
+    date: found.commons.date,
+    year: found.commons.year,
+    description: found.commons.description
+  });
+  console.info(found.commons.credit);
+  console.info(found.commons.file);
+}
+```
+
+| Field | Value |
+| --- | --- |
+| `found.commons.author` | The artist or creator credited on Commons. |
+| `found.commons.date` | The creation date as written on Commons. It can be approximate, such as "circa 1850". |
+| `found.commons.year` | The first four-digit year in the date as a number, or `null` if unavailable. For "1850–1860" this gives 1850. |
+| `found.commons.description` | A plain-text description of the image. Pass `{ language: "nl" }` to request Dutch metadata. |
+
+Missing text is an empty string. Search results expose the same fields directly, such as `results[0].author`.
+
 ## Install
 
-In the p5 Web Editor, paste the middle line after p5.js and before your sketch. It loads [p5.commons 0.3.0](CHANGELOG.md) from a fixed commit.
+In the p5 Web Editor, paste the middle line after p5.js and before your sketch. It loads [p5.commons 0.4.0](CHANGELOG.md) from a fixed commit.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/seb-prjcts-be/p5.commons@09d147ae47f05356394e96fae30d4fd02d0f001d/p5.commons.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/seb-prjcts-be/p5.commons@6b898c28b29fa49339d15660a877980c9283a5e8/p5.commons.js"></script>
 <script src="sketch.js"></script>
 ```
 
@@ -105,8 +132,6 @@ if (next) {
 `Commons.search(query, options)` and `p5.Commons.search` return a promise for `{ results, next }` without downloading images. The default limit is 12. The cursor is null on the last page. Regular searches request bitmaps. A `File:` query looks up an exact file, including SVGs with raster previews. Search errors reject the promise. HTTP errors expose `status` and `retryAfter`.
 
 Each record includes `id`, `title`, `preview`, `original`, `file`, `width`, `height`, `previewWidth`, `previewHeight`, `author`, `date`, `year`, `description`, `attribution`, `sourceCredit`, `license`, `licenseURL`, `attributionRequired`, `restrictions` and `credit`. The loaders never substitute a full original for a missing preview.
-
-`found.commons.author`, `found.commons.date` and `found.commons.description` are plain text or empty strings when missing. The creation date can be approximate, such as “circa 1850”. `found.commons.year` is the first four-digit year in that text as a number, or `null` if unavailable.
 
 Check `img.commons.file` before publishing. The credit combines available metadata and may be incomplete. Keep the record alongside any derivative images you create.
 

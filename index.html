@@ -144,16 +144,22 @@ if (img) {
         <iframe title="Crop an image to fit" loading="lazy" src="examples/fill_the_canvas/?embed" ></iframe>
       </div>
       <div class="reference"><article>
-          <h2>Read the credit</h2>
+          <h2>Read image metadata</h2>
           <section>
             <div class="bar">Inside async setup()<button data-copy="snippet-5" aria-live="polite">Copy snippet</button></div>
-            <pre><code id="snippet-5">const img = await loadCommons("cyanotype");
-if (img) {
-  console.info(img.commons.credit);
-  console.info(img.commons.file);
+            <pre><code id="snippet-5">const found = await loadCommons("cyanotype");
+if (found) {
+  console.info({
+    author: found.commons.author,
+    date: found.commons.date,
+    year: found.commons.year,
+    description: found.commons.description
+  });
+  console.info(found.commons.credit);
+  console.info(found.commons.file);
 }</code></pre>
           </section>
-          <p>Each loaded image carries a Commons record. Use <code>credit</code> for the available attribution and <code>file</code> to check the original licence and restrictions.</p>
+          <p>See the <a href="#metadata">image fields</a> for formats and missing values. Use <code>credit</code> for the available attribution and <code>file</code> to check the original licence and restrictions.</p>
         </article>
 <article>
           <h2>Inspect results before loading</h2>
@@ -183,7 +189,7 @@ if (wide) {
           <p>In the p5 Web Editor, open <code>index.html</code>. Paste this line after p5.js 2.x and before your sketch.</p>
           <section>
         <div class="bar">index.html<button data-copy="install" aria-live="polite">Copy script tag</button></div>
-        <pre><code id="install">&lt;script src="https://cdn.jsdelivr.net/gh/seb-prjcts-be/p5.commons@09d147ae47f05356394e96fae30d4fd02d0f001d/p5.commons.js"&gt;&lt;/script&gt;</code></pre>
+        <pre><code id="install">&lt;script src="https://cdn.jsdelivr.net/gh/seb-prjcts-be/p5.commons@6b898c28b29fa49339d15660a877980c9283a5e8/p5.commons.js"&gt;&lt;/script&gt;</code></pre>
       </section>
           <h3>2. Load an image once</h3>
           <p>Replace <code>sketch.js</code> with the example. <code>async</code> lets setup wait for the image. Change the words in quotes and run again.</p>
@@ -221,13 +227,21 @@ if (wide) {
     </div>
 
     <div class="chapter" id="api">
-      <div class="tag">API / p5.commons 0.3.0</div>
+      <div class="tag">API / p5.commons 0.4.0</div>
       <h2>Function reference</h2>
       <dl>
         <dt>await loadCommons(queryOrRecord, options)</dt><dd>Returns one <code>p5.Image</code> or <code>null</code>. Pass keywords, a <code>File:</code> title or a record from search. A record skips the search.</dd>
         <dt>await loadCommonsSet(query, count, options)</dt><dd>Returns an array of up to <code>count</code> images (1–25). Missing or broken previews are skipped. Both loaders reject if every attempted download fails.</dd>
         <dt>await Commons.search(query, options)</dt><dd>Returns <code>{ results, next }</code> without downloading images. Each result includes a title, preview URL, dimensions and credit. <code>next</code> is null on the last page.</dd>
         <dt>img.commons</dt><dd>The original record. Check <code>file</code>, <code>license</code>, <code>licenseURL</code> and <code>restrictions</code> before publishing. The supplied <code>credit</code> may be incomplete.</dd>
+      </dl>
+      <h3 id="metadata">Image metadata</h3>
+      <p>After <code>const found = await loadCommons("cyanotype")</code>, check that <code>found</code> exists before reading these fields. Missing text is an empty string. Search results expose the same fields directly, such as <code>results[0].author</code>.</p>
+      <dl>
+        <dt>found.commons.author</dt><dd>The artist or creator credited on Commons.</dd>
+        <dt>found.commons.date</dt><dd>The creation date as written on Commons. It can be approximate, such as "circa 1850".</dd>
+        <dt>found.commons.year</dt><dd>The first four-digit year in the date as a number, or <code>null</code> if unavailable. For "1850–1860" this gives 1850.</dd>
+        <dt>found.commons.description</dt><dd>A plain-text description of the image. Pass <code>{ language: "nl" }</code> to request Dutch metadata.</dd>
       </dl>
       <h3>Optional settings</h3>
       <table>

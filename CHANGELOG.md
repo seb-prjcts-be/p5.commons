@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Read the creation date, year and description alongside the author on loaded images and search results.
+
+[Source for 0.4.0](https://github.com/seb-prjcts-be/p5.commons/tree/6b898c28b29fa49339d15660a877980c9283a5e8)
+
 ## 0.3.0
 
 - Load one image with `loadCommons()` or a set with `loadCommonsSet()`.
