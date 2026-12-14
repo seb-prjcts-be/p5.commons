@@ -1,5 +1,7 @@
 # p5.commons
 
+[Run the live sketch on GitHub Pages](https://seb-prjcts-be.github.io/p5.commons/)
+
 ```js
 async function setup() {
   createCanvas(600, 450);
@@ -104,6 +106,6 @@ Check `img.commons.file` before publishing. The credit combines available metada
 
 ## Development
 
-Run `node --test tests/*.test.cjs` for offline fixture tests. Open [the demo](./) for a live sketch. The demo reads the same [sketch.js](sketch.js) it runs.
+Run `node --test tests/*.test.cjs` for offline fixture tests. The [live demo](https://seb-prjcts-be.github.io/p5.commons/) reads the same [sketch.js](sketch.js) it runs.
 
 The library uses the MediaWiki [Search](https://www.mediawiki.org/wiki/API:Search) and [Imageinfo](https://www.mediawiki.org/wiki/API:Imageinfo) APIs. [Wikimedia Commons](https://commons.wikimedia.org/) contributors maintain the files and metadata. [p5.merz](https://github.com/seb-prjcts-be/p5.merz) inspired the search implementation.
