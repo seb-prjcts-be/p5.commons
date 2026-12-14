@@ -24,24 +24,30 @@ window.setup = async function () {
   }
 };
 
+for (const button of document.querySelectorAll("[data-copy]")) {
+  const snippet = document.getElementById(button.dataset.copy);
+  const label = button.textContent;
+  let reset;
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(snippet.textContent);
+      button.textContent = "Copied";
+    } catch {
+      window.getSelection().selectAllChildren(snippet);
+      button.textContent = "Press Ctrl/Cmd+C";
+    }
+    clearTimeout(reset);
+    reset = setTimeout(() => button.textContent = label, 2000);
+  };
+}
+
 const source = document.getElementById("source");
 if (source) {
   fetch("sketch.js").then(response => {
     if (!response.ok) throw new Error();
     return response.text();
   }).then(code => {
-    source.textContent = code.trimEnd();
-    const copy = document.getElementById("copy");
-    copy.disabled = false;
-    copy.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(code);
-        copy.textContent = "Copied";
-      } catch {
-        window.getSelection().selectAllChildren(source);
-        copy.textContent = "Press Ctrl/Cmd+C";
-      }
-      setTimeout(() => copy.textContent = "Copy sketch", 2000);
-    };
+    source.textContent = code;
+    document.querySelector('[data-copy="source"]').disabled = false;
   }).catch(() => source.textContent = "Open sketch.js to read the code.");
 }

@@ -5,18 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>One at random | p5.commons</title>
   <link rel="stylesheet" href="../../style.css">
-  <style>#sheet{aspect-ratio:4/3;margin-top:16px;background:#e8e4de} #sheet canvas{display:block;width:100%!important;height:auto!important} #credits{font-size:.88rem;overflow-wrap:anywhere;padding-left:22px}</style>
   <script defer src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
   <script defer src="../../p5.commons.js"></script>
   <script defer src="sketch.js"></script>
   <script defer src="../preview.js"></script>
 </head>
 <body>
-  <main>
+  <main class="example">
     <header><h1>One at random</h1><p>Draw one of the first twelve search results. Run the sketch again to pick another.</p></header>
-    <div id="sheet"></div>
-    <nav aria-label="Sketch files"><a href="../../">p5.commons</a><a href="sketch.js">Read sketch.js</a><a href="sketch.js" download>Download sketch</a></nav>
-    <ul id="credits" aria-label="Sources and credits" hidden></ul>
+    <details>
+      <summary>Install in index.html</summary>
+      <p>Paste this after p5.js 2.x and before your sketch.</p>
+      <section>
+        <div class="bar">index.html<button data-copy="install" aria-live="polite">Copy script tag</button></div>
+        <pre><code id="install">&lt;script src="https://seb-prjcts-be.github.io/p5.commons/p5.commons.js"&gt;&lt;/script&gt;</code></pre>
+      </section>
+    </details>
+    <div class="demo">
+      <section>
+        <div class="bar"><a href="sketch.js">sketch.js</a><button data-copy="source" aria-live="polite" disabled>Copy sketch</button></div>
+        <pre><code id="source">Loading sketch.js…</code></pre>
+      </section>
+      <figure>
+        <div id="sheet" class="landscape" role="status">Loading from Commons…</div>
+        <figcaption><ul id="credits" hidden></ul></figcaption>
+      </figure>
+    </div>
+    <nav aria-label="Sketch files"><a href="../../">All examples</a><a href="sketch.js" download>Download sketch</a><a href="../../p5.commons.js" download>Download library</a></nav>
   </main>
 </body>
 </html>
