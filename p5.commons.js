@@ -1,4 +1,4 @@
-/* p5.commons 0.4.0 | Wikimedia Commons images for p5.js 2.x
+/* p5.commons 0.5.0 | Wikimedia Commons images for p5.js 2.x
  * p5.commons by Sebastien Vanblaere | https://sebastienvanblaere.be/
  */
 (function (root) {
@@ -53,10 +53,12 @@
       credit: [...new Set([title, attribution || author, sourceCredit, license, licenseURL, file].filter(Boolean))].join(' · ') };
   }
   async function search(query, options = {}) {
-    if (typeof query !== 'string' || !query.trim()) throw new TypeError('Enter a search term.');
-    const term = query.trim();
+    const byId = typeof query === 'number';
+    if (byId && (!Number.isSafeInteger(query) || query < 1)) throw new RangeError('Use a positive integer Commons page ID.');
+    if (!byId && (typeof query !== 'string' || !query.trim())) throw new TypeError('Enter a search term.');
+    const term = byId ? String(query) : query.trim();
     if (term.length > 240) throw new RangeError('Use no more than 240 characters.');
-    const exact = /^File:/i.test(term);
+    const exact = byId || /^File:/i.test(term);
     const thumbSize = String(bounded(options.width, 160, 1600, 640));
     const params = new URLSearchParams({
       action: 'query', format: 'json', formatversion: '2', origin: '*', prop: 'imageinfo',
@@ -64,7 +66,8 @@
       iiextmetadatafilter: fields, iiextmetadatalanguage: options.language === 'nl' ? 'nl' : 'en'
     });
     if (exact) {
-      params.set('titles', 'File:' + term.slice(5));
+      if (byId) params.set('pageids', term);
+      else params.set('titles', 'File:' + term.slice(5));
       params.set('redirects', '1');
     } else {
       params.set('generator', 'search');
@@ -79,7 +82,7 @@
         params.set('gsroffset', String(offset));
       }
     }
-    const response = await root.fetch(ENDPOINT + '?' + params, { credentials: 'omit', signal: options.signal, headers: { 'Api-User-Agent': 'p5.commons/0.4.0' } });
+    const response = await root.fetch(ENDPOINT + '?' + params, { credentials: 'omit', signal: options.signal, headers: { 'Api-User-Agent': 'p5.commons/0.5.0' } });
     if (!response.ok) {
       const error = new Error('Wikimedia Commons returned HTTP ' + response.status + '.');
       error.status = response.status;
@@ -104,7 +107,7 @@
     const { signal, random = false } = options;
     signal?.throwIfAborted();
     const limit = options.limit ?? Math.min(25, Math.max(random ? 12 : 1, count + 3));
-    const records = typeof source === 'string'
+    const records = typeof source === 'string' || typeof source === 'number'
       ? (await search(source, { ...options, limit })).results
       : [source];
     signal?.throwIfAborted();

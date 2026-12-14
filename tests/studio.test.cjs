@@ -6,10 +6,10 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../studio.js'), 'utf8');
 for (const mode of ['dots', 'strips', 'tiles']) {
-  test(mode + ' exports a standalone sketch with the selected density and filename', async () => {
+  test(mode + ' exports a standalone sketch with the selected density and page ID', async () => {
     const technique = {value: mode};
     const density = {value: 32};
-    const img = {commons: {title: 'A "blue" print.jpg'}, pixels: [0, 100, 0, 255], width: 1, height: 1};
+    const img = {commons: {id: 17049754, title: 'A "blue" print.jpg'}, pixels: [0, 100, 0, 255], width: 1, height: 1};
     let code;
     vm.runInNewContext(source, {
       document: {
@@ -26,8 +26,8 @@ for (const mode of ['dots', 'strips', 'tiles']) {
     const mark = () => marks++;
     await vm.runInNewContext(code + '\nsetup()', {
       createCanvas() {}, noLoop() {}, console: {info() {}},
-      loadCommons: async title => {
-        assert.equal(title, 'File:' + img.commons.title);
+      loadCommons: async id => {
+        assert.equal(id, img.commons.id);
         return img;
       },
       width: 600, height: 600, floor: Math.floor, sqrt: Math.sqrt, sin: Math.sin, PI: Math.PI,

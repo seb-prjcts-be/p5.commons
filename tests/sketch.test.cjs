@@ -2,6 +2,29 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fixture = require('./fixture.cjs');
 
+test('reloads a discovery by numeric ID and keeps numeric strings searchable',async()=>{
+  const {p,calls,loaded}=fixture([17049754]);
+  const found=await p.loadCommons('17049754',{random:true});
+  assert.equal(calls[0].get('generator'),'search');
+  const saved=await p.loadCommons(found.commons.id,{width:800,language:'nl'});
+  assert.equal(saved.commons.id,17049754);
+  assert.deepEqual(loaded,[17049754,17049754]);
+  assert.equal(calls[1].get('pageids'),'17049754');
+  assert.equal(calls[1].has('generator'),false);
+  assert.equal(calls[1].has('titles'),false);
+  assert.equal(calls[1].get('iiurlwidth'),'800');
+  assert.equal(calls[1].get('iiextmetadatalanguage'),'nl');
+});
+
+test('rejects invalid IDs before fetching and returns null for missing images',async()=>{
+  const {p,calls,loaded}=fixture([]);
+  for(const id of [0,-1,1.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1])
+    await assert.rejects(p.loadCommons(id),{name:'RangeError'});
+  assert.equal(calls.length,0);
+  assert.equal(await p.loadCommons(42),null);
+  assert.deepEqual(loaded,[]);
+});
+
 test('loads a chosen record once, without another search',async()=>{
   const {p,Commons,calls,loaded}=fixture([1,2]);
   const {results}=await Commons.search('moon');

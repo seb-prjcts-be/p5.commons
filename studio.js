@@ -69,7 +69,7 @@
     document.getElementById("method").textContent = description;
     const body = paint.toString().split("\n").slice(1, -1)
       .map(line => line.slice(2).replace(/\bg\./g, "")).join("\n");
-    const query = found?.commons ? "File:" + found.commons.title : "Anna Atkins cyanotype algae";
+    const query = found?.commons?.id ?? "Anna Atkins cyanotype algae";
     showCode(document.getElementById("live-code"), `async function setup() {
   createCanvas(600, 600);
   noLoop();
