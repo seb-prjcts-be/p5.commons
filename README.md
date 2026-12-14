@@ -21,13 +21,15 @@ Search Wikimedia Commons from a p5.js 2.x sketch and get a `p5.Image`. Draw it, 
 
 ## Install
 
-Copy [p5.commons.js](p5.commons.js) into your project. In the p5 Web Editor, upload that one file and add the middle script tag to your existing HTML.
+In the p5 Web Editor, paste the middle line after p5.js and before your sketch. It loads [p5.commons 0.3.0](CHANGELOG.md) from a fixed commit.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
-<script src="p5.commons.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/seb-prjcts-be/p5.commons@09d147ae47f05356394e96fae30d4fd02d0f001d/p5.commons.js"></script>
 <script src="sketch.js"></script>
 ```
+
+To keep a local copy, download [p5.commons.js](p5.commons.js) into your project and use `<script src="p5.commons.js"></script>` for the middle line.
 
 Run the sketch above. You need internet access to Commons. No search page, server-side code, API key or account is required. Load images once in async setup or on a user action. Reuse them in draw.
 

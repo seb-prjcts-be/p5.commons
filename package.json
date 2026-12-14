@@ -1,0 +1,9 @@
+{
+  "name": "p5.commons",
+  "version": "0.3.0",
+  "private": true,
+  "main": "p5.commons.js",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
+  }
+}

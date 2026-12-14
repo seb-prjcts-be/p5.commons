@@ -32,6 +32,7 @@ test('searches only files and keeps search rank without credentials',async t=>{
     assert.equal(u.searchParams.get('gsrlimit'),'25');
     assert.equal(u.searchParams.get('iiurlwidth'),'160');
     assert.equal(request.credentials,'omit');
+    assert.equal(request.headers['Api-User-Agent'], 'p5.commons/' + require('../package.json').version);
     assert.equal(request.signal,ac.signal);
     return reply({query:{pages:[entry(2,2),entry(1,1)]}});
   });
