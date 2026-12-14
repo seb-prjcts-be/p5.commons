@@ -4,32 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>p5.commons — Wikimedia Commons images for p5.js</title>
+  <meta name="description" content="Load Wikimedia Commons images in p5.js. Learn with live sketches, copyable code and an interactive cyanotype print studio.">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script defer src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
   <script defer src="p5.commons.js"></script>
   <script defer src="sketch.js"></script>
   <script defer src="examples/preview.js"></script>
+  <script defer src="studio.js"></script>
 </head>
 <body>
+  <nav class="top" aria-label="Main">
+    <a class="brand" href="#showcase">p5.<span>commons</span></a>
+    <a href="#showcase">Showcase</a><a href="#studio">Try it</a><a href="#reference">Examples</a>
+    <a href="#guide">Guide</a><a href="#api">API</a>
+    <a href="https://github.com/seb-prjcts-be/p5.commons">GitHub ↗</a>
+  </nav>
   <main class="home">
-    <header>
-      <h1>p5.commons</h1>
-      <a class="download" href="p5.commons.js" download>↓ Download library</a>
-    </header>
-    <p class="intro">Load Wikimedia Commons images directly in your p5.js sketch.</p>
-    <p>Include <a href="p5.commons.js">p5.commons.js</a> after p5.js 2.x and before your sketch. <a href="#reference">Browse all snippets &darr;</a></p>
-    <details>
-      <summary>Install in index.html</summary>
-      <p>Paste this after p5.js 2.x and before your sketch.</p>
-      <section>
-        <div class="bar">index.html<button data-copy="install" aria-live="polite">Copy script tag</button></div>
-        <pre><code id="install">&lt;script src="https://seb-prjcts-be.github.io/p5.commons/p5.commons.js"&gt;&lt;/script&gt;</code></pre>
-      </section>
-    </details>
-    <div class="demo">
-      <div class="lesson">
+    <div id="showcase" class="demo hero">
+      <header>
+        <div class="tag">p5.js 2.x &nbsp; / &nbsp; Add-on library</div>
+        <h1>p5.<span>commons</span></h1>
+        <p class="intro">Give it a subject. Get a <code>p5.Image</code>.</p>
+        <p>Bring Wikimedia Commons into your sketch. One call loads an image and keeps its credit with it.</p>
         <article>
-          <h2>Search by keyword</h2>
           <section>
             <div class="bar">Inside async setup()<button data-copy="snippet-0" aria-live="polite">Copy snippet</button></div>
             <pre><code id="snippet-0">const img = await loadCommons(
@@ -37,23 +35,50 @@
 );
 if (img) image(img, 0, 0);</code></pre>
           </section>
-          <p>Replace the search text with any subject. <code>loadCommons()</code> returns the first usable <code>p5.Image</code> or <code>null</code> if no preview is available. The sketch below draws the same image four times.</p>
         </article>
-        <p class="hint">Paste the snippet after <code>createCanvas()</code> in <code>async function setup()</code>. Use <code>await</code> to wait for the results.</p>
-        <section>
-          <div class="bar"><a href="sketch.js">Full sketch.js</a><button data-copy="source" aria-live="polite" disabled>Copy sketch</button></div>
-          <pre><code id="source">Loading sketch.js…</code></pre>
-        </section>
-      </div>
+        <div class="actions"><a class="download" href="#guide">Get started ↓</a><a href="p5.commons.js" download>Download library</a></div>
+      </header>
       <figure>
         <div id="sheet" role="status">Loading from Commons…</div>
-        <figcaption><ul id="credits" hidden></ul></figcaption>
+        <figcaption>
+          <div class="caption"><strong>01 / Four reflections</strong><a href="#mirror">View sketch ↓</a></div>
+          <ul id="credits" hidden></ul>
+        </figcaption>
       </figure>
     </div>
-    <h2 id="reference">Code snippets</h2>
-    <p>Try one snippet at a time inside <code>async function setup()</code>, after creating your canvas. Catch request errors with <code>try&hellip;catch</code>.</p>
-    <div class="reference">
-      <article>
+
+    <div class="band" id="studio">
+      <div class="tag">Try it / Image sampling</div>
+      <h2>One image, three prints</h2>
+      <p>Change the technique or density. The canvas and the sketch update together. Each print uses the image credited above.</p>
+      <div class="demo lab">
+        <div>
+          <div class="controls">
+            <label>Technique
+              <select id="technique"><option value="dots">Halftone</option><option value="strips">Paper strips</option><option value="tiles">Mirror tiles</option></select>
+            </label>
+            <label>Density <output id="density-value" for="density">32</output>
+              <input id="density" type="range" min="4" max="60" step="2" value="32">
+            </label>
+          </div>
+          <div id="print" role="img" aria-label="Processed cyanotype">Waiting for the image…</div>
+        </div>
+        <div class="lesson">
+          <p id="method"></p>
+          <section>
+            <div class="bar">sketch.js<button data-copy="live-code" aria-live="polite">Copy sketch</button></div>
+            <pre><code id="live-code"></code></pre>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="chapter" id="reference">
+      <div class="tag">Examples / Inside async setup()</div>
+      <h2>Working with images</h2>
+      <p>Paste one snippet after <code>createCanvas()</code>. Open the full sketch to see how to place and fit the images.</p>
+      <div class="demo pair">
+        <article>
           <h2>Load an exact file</h2>
           <section>
             <div class="bar">Inside async setup()<button data-copy="snippet-1" aria-live="polite">Copy snippet</button></div>
@@ -65,7 +90,10 @@ if (img) image(img, 0, 0);</code></pre>
           <p>Start the title with <code>File:</code> and include its extension. To reuse a search result, get its filename with <code>"File:" + img.commons.title</code>.</p>
           <a class="example-link" href="examples/one_image/">See the full sketch &rarr;</a>
         </article>
-      <article>
+        <iframe title="Load an exact file" loading="lazy" src="examples/one_image/?embed" ></iframe>
+      </div>
+      <div class="demo pair">
+        <article>
           <h2>Pick a random image</h2>
           <section>
             <div class="bar">Inside async setup()<button data-copy="snippet-2" aria-live="polite">Copy snippet</button></div>
@@ -77,7 +105,10 @@ if (img) image(img, 0, 0);</code></pre>
           <p>The loader picks from the usable previews in the first 12 results. Add <code>limit: 5</code> beside <code>random: true</code> to narrow the pool. Each call makes a new search.</p>
           <a class="example-link" href="examples/one_at_random/">See the full sketch &rarr;</a>
         </article>
-      <article>
+        <iframe title="Pick a random image" loading="lazy" src="examples/one_at_random/?embed" ></iframe>
+      </div>
+      <div class="demo pair">
+        <article>
           <h2>Load a set of images</h2>
           <section>
             <div class="bar">Inside async setup()<button data-copy="snippet-3" aria-live="polite">Copy snippet</button></div>
@@ -89,10 +120,13 @@ tiles.forEach((img, i) =&gt; {
     100, 100);
 });</code></pre>
           </section>
-          <p>The second argument requests up to nine images. <code>width</code> controls thumbnail size. The returned array can be shorter, so loop over the images you received. The sketch below fits each image inside its cell.</p>
+          <p>The second argument requests up to nine images. <code>width</code> controls thumbnail size. The returned array can be shorter, so loop over the images you received. The full sketch fits each image inside its cell.</p>
           <a class="example-link" href="examples/grid_3x3/">See the full sketch &rarr;</a>
         </article>
-      <article>
+        <iframe title="Load a set of images" loading="lazy" src="examples/grid_3x3/?embed" class="square"></iframe>
+      </div>
+      <div class="demo pair">
+        <article>
           <h2>Crop an image to fit</h2>
           <section>
             <div class="bar">Inside async setup()<button data-copy="snippet-4" aria-live="polite">Copy snippet</button></div>
@@ -107,7 +141,9 @@ if (img) {
           <p>The library returns a <code>p5.Image</code>. In p5&rsquo;s <code>image()</code>, the first rectangle sets the destination and the second selects the full source. <code>COVER</code> crops the edges. Use <code>CONTAIN</code> to keep the whole image.</p>
           <a class="example-link" href="examples/fill_the_canvas/">See the full sketch &rarr;</a>
         </article>
-      <article>
+        <iframe title="Crop an image to fit" loading="lazy" src="examples/fill_the_canvas/?embed" ></iframe>
+      </div>
+      <div class="reference"><article>
           <h2>Read the credit</h2>
           <section>
             <div class="bar">Inside async setup()<button data-copy="snippet-5" aria-live="polite">Copy snippet</button></div>
@@ -119,7 +155,7 @@ if (img) {
           </section>
           <p>Each loaded image carries a Commons record. Use <code>credit</code> for the available attribution and <code>file</code> to check the original licence and restrictions.</p>
         </article>
-      <article>
+<article>
           <h2>Inspect results before loading</h2>
           <section>
             <div class="bar">Inside async setup()<button data-copy="snippet-6" aria-live="polite">Copy snippet</button></div>
@@ -135,15 +171,90 @@ if (wide) {
 }</code></pre>
           </section>
           <p>Search returns records without downloading thumbnails. Pick a record and pass it to <code>loadCommons()</code> to load just that image without repeating the search.</p>
-        </article>
+        </article></div>
     </div>
-    <nav aria-label="Examples and reference">
-      <a href="examples/one_image/">One image</a>
-      <a href="examples/one_at_random/">Random pick</a>
-      <a href="examples/grid_3x3/">3 × 3 grid</a>
-      <a href="examples/fill_the_canvas/">Fill the canvas</a>
-      <a href="https://github.com/seb-prjcts-be/p5.commons#readme">API reference ↗</a>
-    </nav>
+
+    <div class="chapter" id="guide">
+      <div class="tag">Guide / Global mode</div>
+      <h2>Your first sketch</h2>
+      <div class="demo">
+        <div class="lesson">
+          <h3>1. Add the library</h3>
+          <p>In the p5 Web Editor, open <code>index.html</code>. Paste this line after p5.js 2.x and before your sketch.</p>
+          <section>
+        <div class="bar">index.html<button data-copy="install" aria-live="polite">Copy script tag</button></div>
+        <pre><code id="install">&lt;script src="https://seb-prjcts-be.github.io/p5.commons/p5.commons.js"&gt;&lt;/script&gt;</code></pre>
+      </section>
+          <h3>2. Load an image once</h3>
+          <p>Replace <code>sketch.js</code> with the example. <code>async</code> lets setup wait for the image. Change the words in quotes and run again.</p>
+          <p>With no usable preview, the loader returns <code>null</code>. A failed request throws an error. For animation, keep the image in a variable outside setup and reuse it in <code>draw()</code>.</p>
+        </div>
+        <section>
+          <div class="bar">sketch.js<button data-copy="starter" aria-live="polite">Copy sketch</button></div>
+          <pre><code id="starter">async function setup() {
+  createCanvas(600, 450);
+  noLoop();
+  try {
+    const img = await loadCommons("fern");
+    if (!img) return text("No image", 20, 30);
+
+    image(img, 0, 0, width, height,
+      0, 0, img.width, img.height, CONTAIN);
+    console.info(img.commons.credit);
+  } catch (error) {
+    text(error.message, 20, 30);
+  }
+}</code></pre>
+        </section>
+      </div>
+      <div id="mirror" class="demo">
+        <div>
+          <h3>3. Make four reflections</h3>
+          <p>Move the origin to the centre. Draw into one quarter of the canvas, then flip the horizontal or vertical axis before each new copy. All four quadrants use a single download.</p>
+          <a class="example-link" href="#showcase">See the result ↑</a>
+        </div>
+        <section>
+          <div class="bar"><a href="sketch.js">sketch.js</a><button data-copy="source" aria-live="polite" disabled>Copy sketch</button></div>
+          <pre><code id="source">Loading sketch.js…</code></pre>
+        </section>
+      </div>
+    </div>
+
+    <div class="chapter" id="api">
+      <div class="tag">API / p5.commons 0.3.0</div>
+      <h2>Function reference</h2>
+      <dl>
+        <dt>await loadCommons(queryOrRecord, options)</dt><dd>Returns one <code>p5.Image</code> or <code>null</code>. Pass keywords, a <code>File:</code> title or a record from search. A record skips the search.</dd>
+        <dt>await loadCommonsSet(query, count, options)</dt><dd>Returns an array of up to <code>count</code> images (1–25). Missing or broken previews are skipped. Both loaders reject if every attempted download fails.</dd>
+        <dt>await Commons.search(query, options)</dt><dd>Returns <code>{ results, next }</code> without downloading images. Each result includes a title, preview URL, dimensions and credit. <code>next</code> is null on the last page.</dd>
+        <dt>img.commons</dt><dd>The original record. Check <code>file</code>, <code>license</code>, <code>licenseURL</code> and <code>restrictions</code> before publishing. The supplied <code>credit</code> may be incomplete.</dd>
+      </dl>
+      <h3>Optional settings</h3>
+      <table>
+        <thead><tr><th>Option</th><th>Default</th><th>What it controls</th></tr></thead>
+        <tbody>
+          <tr><td>random</td><td>false</td><td>Loaders only. Pick without replacement using p5’s random generator.</td></tr>
+          <tr><td>width</td><td>640</td><td>Thumbnail size request in pixels, from 160 to 1600.</td></tr>
+          <tr><td>limit</td><td>12 for search</td><td>1–25 candidates. Loaders request count + 3, at least 12 for random picks, capped at 25.</td></tr>
+          <tr><td>language</td><td>"en"</td><td>Use "nl" for Dutch metadata.</td></tr>
+          <tr><td>cursor</td><td>None</td><td>Pass the previous <code>next</code> with the same query to continue.</td></tr>
+          <tr><td>signal</td><td>None</td><td>Pass an AbortSignal to cancel a search or discard late downloads.</td></tr>
+        </tbody>
+      </table>
+      <h3>Instance mode</h3>
+      <section>
+        <div class="bar">sketch.js<button data-copy="instance" aria-live="polite">Copy sketch</button></div>
+        <pre><code id="instance">new p5(p =&gt; {
+  p.setup = async () =&gt; {
+    p.createCanvas(480, 480);
+    p.noLoop();
+    const img = await p.loadCommons("moon crater");
+    if (img) p.image(img, 0, 0);
+  };
+});</code></pre>
+      </section>
+    </div>
+    <nav aria-label="More"><a href="#showcase">Back to top ↑</a><a href="https://github.com/seb-prjcts-be/p5.commons#readme">Documentation ↗</a><a href="https://commons.wikimedia.org/">Wikimedia Commons ↗</a></nav>
   </main>
 </body>
 </html>

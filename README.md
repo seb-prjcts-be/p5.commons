@@ -1,6 +1,6 @@
 # p5.commons
 
-[Run the live sketch on GitHub Pages](https://seb-prjcts-be.github.io/p5.commons/)
+[Showcase](https://seb-prjcts-be.github.io/p5.commons/) · [Try it](https://seb-prjcts-be.github.io/p5.commons/#studio) · [Examples](https://seb-prjcts-be.github.io/p5.commons/#reference) · [Guide](https://seb-prjcts-be.github.io/p5.commons/#guide) · [API](https://seb-prjcts-be.github.io/p5.commons/#api)
 
 ```js
 async function setup() {

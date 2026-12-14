@@ -1,5 +1,15 @@
 // Only the example pages use this file. The sketches run on their own.
 const sketchSetup = window.setup;
+if (window.frameElement && new URLSearchParams(location.search).has("embed")) {
+  const figure = document.querySelector("figure");
+  document.body.className = "embedded";
+  document.body.replaceChildren(figure);
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = "Credits";
+  details.append(summary, document.getElementById("credits"));
+  figure.querySelector("figcaption").append(details);
+}
 window.setup = async function () {
   const sheet = document.getElementById("sheet");
   const credits = document.getElementById("credits");
@@ -21,21 +31,24 @@ window.setup = async function () {
     document.querySelector("canvas")?.remove();
     sheet.textContent = error.message || "Could not load this image.";
     console.error(error);
+  } finally {
+    document.dispatchEvent(new Event("sketchready"));
   }
 };
 
 // Emphasize the library calls while keeping the copied text unchanged.
 function showCode(element, code) {
-  const parts = code.split(/(\bloadCommons(?:Set)?\b|\bCommons\.search\b|\.commons\.\w+)/g);
+  const parts = code.split(/("(?:\\.|[^"\\])*"|\bloadCommons(?:Set)?\b|\bCommons\.search\b|\.commons\.\w+|\b(?:async|await|function|const|let|if|for|return|try|catch|true|false)\b)/g);
   element.replaceChildren(...parts.map((part, i) => {
     if (i % 2 === 0) return part;
-    const mark = document.createElement("mark");
+    const mark = document.createElement(/commons/i.test(part) && !part.startsWith('"') ? "mark" : "span");
+    mark.className = part.startsWith('"') ? "string" : "keyword";
     mark.textContent = part;
     return mark;
   }));
 }
 
-for (const snippet of document.querySelectorAll("article code[id]")) {
+for (const snippet of document.querySelectorAll("pre code:not(#install)")) {
   showCode(snippet, snippet.textContent);
 }
 
