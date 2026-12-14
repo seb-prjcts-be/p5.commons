@@ -1,4 +1,4 @@
-/* p5.commons 0.3.0 | Wikimedia Commons images for p5.js 2.x
+/* p5.commons 0.4.0 | Wikimedia Commons images for p5.js 2.x
  * p5.commons by Sebastien Vanblaere | https://sebastienvanblaere.be/
  */
 (function (root) {
@@ -79,7 +79,7 @@
         params.set('gsroffset', String(offset));
       }
     }
-    const response = await root.fetch(ENDPOINT + '?' + params, { credentials: 'omit', signal: options.signal, headers: { 'Api-User-Agent': 'p5.commons/0.3.0' } });
+    const response = await root.fetch(ENDPOINT + '?' + params, { credentials: 'omit', signal: options.signal, headers: { 'Api-User-Agent': 'p5.commons/0.4.0' } });
     if (!response.ok) {
       const error = new Error('Wikimedia Commons returned HTTP ' + response.status + '.');
       error.status = response.status;
