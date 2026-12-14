@@ -10,8 +10,8 @@ test('library and docs agree on the release and pinned install URL', () => {
   assert.ok(read('index.html').includes('API / p5.commons ' + version + '<'));
   const log = read('CHANGELOG.md');
   assert.equal(log.match(/^## (.+)$/m)[1], version);
-  const commit = log.match(/\/tree\/([a-f0-9]{40})\)/)[1];
-  const url = 'https://cdn.jsdelivr.net/gh/seb-prjcts-be/p5.commons@' + commit + '/p5.commons.js';
+  assert.equal(log.match(/\/tree\/([^)]+)\)/)[1], 'v' + version);
+  const url = 'https://cdn.jsdelivr.net/gh/seb-prjcts-be/p5.commons@' + version + '/p5.commons.js';
   const readme = read('README.md');
   assert.ok(readme.includes('[p5.commons ' + version + '](CHANGELOG.md)'));
   assert.ok(readme.includes('<script src="' + url + '"></script>'));

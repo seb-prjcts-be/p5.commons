@@ -50,11 +50,11 @@ Missing text is an empty string. Search results expose the same fields directly,
 
 ## Install
 
-In the p5 Web Editor, paste the middle line after p5.js and before your sketch. It loads [p5.commons 0.5.0](CHANGELOG.md) from a fixed commit.
+In the p5 Web Editor, paste the middle line after p5.js and before your sketch. It loads [p5.commons 0.5.0](CHANGELOG.md) from jsDelivr using the version tag.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/seb-prjcts-be/p5.commons@cf184e4319cb05612b12e3cdfd05573d888ccd67/p5.commons.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/seb-prjcts-be/p5.commons@0.5.0/p5.commons.js"></script>
 <script src="sketch.js"></script>
 ```
 
