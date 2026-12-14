@@ -1,4 +1,4 @@
-/* p5.commons 0.2.0 | Wikimedia Commons search for p5.js */
+/* p5.commons 0.3.0 | Wikimedia Commons images for p5.js 2.x */
 (function (root) {
   'use strict';
   const ENDPOINT = 'https://commons.wikimedia.org/w/api.php';
@@ -25,7 +25,7 @@
       ({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'",'&nbsp;':' '})[match])
       .replace(/\s+/g, ' ').trim();
   }
-  function normalize(page) {
+  function normalizeRecord(page) {
     const info = page?.imageinfo?.[0];
     if (!info || typeof info.mime !== 'string' || !info.mime.startsWith('image/')) return null;
     const imageHosts = ['upload.wikimedia.org', 'thumb.wikimedia.org'];
@@ -52,10 +52,10 @@
     const term = query.trim();
     if (term.length > 240) throw new RangeError('Use no more than 240 characters.');
     const exact = /^File:/i.test(term);
-    const width = String(bounded(options.width, 160, 1600, 640));
+    const thumbSize = String(bounded(options.width, 160, 1600, 640));
     const params = new URLSearchParams({
       action: 'query', format: 'json', formatversion: '2', origin: '*', prop: 'imageinfo',
-      iiprop: 'url|size|mime|extmetadata', iiurlwidth: width, iiurlheight: width,
+      iiprop: 'url|size|mime|extmetadata', iiurlwidth: thumbSize, iiurlheight: thumbSize,
       iiextmetadatafilter: fields, iiextmetadatalanguage: options.language === 'nl' ? 'nl' : 'en'
     });
     if (exact) {
@@ -74,7 +74,7 @@
         params.set('gsroffset', String(offset));
       }
     }
-    const response = await root.fetch(ENDPOINT + '?' + params, { credentials: 'omit', signal: options.signal, headers: { 'Api-User-Agent': 'p5.commons/0.2.0' } });
+    const response = await root.fetch(ENDPOINT + '?' + params, { credentials: 'omit', signal: options.signal, headers: { 'Api-User-Agent': 'p5.commons/0.3.0' } });
     if (!response.ok) {
       const error = new Error('Wikimedia Commons returned HTTP ' + response.status + '.');
       error.status = response.status;
@@ -89,18 +89,68 @@
     }
     const results = [...(data.query?.pages ?? [])]
       .sort((a,b) => (a.index ?? Infinity) - (b.index ?? Infinity))
-      .filter(p => !p.missing && typeof p.title === 'string').map(normalize).filter(Boolean);
+      .filter(p => !p.missing && typeof p.title === 'string').map(normalizeRecord).filter(Boolean);
     const off = data.continue?.gsroffset;
     const next = !exact && Number.isSafeInteger(off) && typeof data.continue?.continue === 'string'
       ? { offset: off, token: data.continue.continue, query: term } : null;
     return { results, next };
+  }
+  async function loadImages(p, source, count, options) {
+    const { signal, random = false } = options;
+    signal?.throwIfAborted();
+    const limit = options.limit ?? Math.min(25, Math.max(random ? 12 : 1, count + 3));
+    const records = typeof source === 'string'
+      ? (await search(source, { ...options, limit })).results
+      : [source];
+    signal?.throwIfAborted();
+    const candidates = records.filter(record =>
+      https(record?.preview, ['upload.wikimedia.org', 'thumb.wikimedia.org']));
+    const images = [];
+    let failure;
+    // Load in small waves. Keep rank even when downloads finish out of order.
+    while (candidates.length && images.length < count) {
+      signal?.throwIfAborted();
+      const batch = [];
+      while (candidates.length && batch.length < Math.min(3, count - images.length)) {
+        const index = random ? Math.floor(p.random(candidates.length)) : 0;
+        batch.push(candidates.splice(index, 1)[0]);
+      }
+      const loaded = await Promise.all(batch.map(async record => {
+        try {
+          const img = await p.loadImage(record.preview);
+          if (!img?.width || !img?.height) throw new Error('Empty image: ' + record.title);
+          img.commons = record;
+          return img;
+        } catch (error) {
+          failure = error;
+          return null;
+        }
+      }));
+      signal?.throwIfAborted();
+      images.push(...loaded.filter(Boolean));
+    }
+    if (!images.length && failure) throw failure;
+    return images;
+  }
+
+  function addon(p5, fn) {
+    fn.loadCommons = async function (source, options = {}) {
+      const [image] = await loadImages(this, source, 1, options);
+      return image ?? null;
+    };
+    fn.loadCommonsSet = async function (query, count, options = {}) {
+      if (!Number.isInteger(count) || count < 1 || count > 25) {
+        throw new RangeError('Choose a count from 1 to 25.');
+      }
+      return loadImages(this, query, count, options);
+    };
   }
   const api = Object.freeze({ search });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.Commons = api;
   function register(p5) {
     if (typeof p5 === 'function' && !('Commons' in p5)) Object.defineProperty(p5, 'Commons', { value: api, configurable: true });
+    if (typeof p5?.registerAddon === 'function') p5.registerAddon(addon);
   }
   register(root.p5);
 })(globalThis);
-

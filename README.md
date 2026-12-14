@@ -1,74 +1,109 @@
 # p5.commons
 
-[Run the sketch](./) · [Read sketch.js](sketch.js) · [Version 1](../p5.commons_v1/)
-
-Search Wikimedia Commons from your own p5.js sketch. You get a thumbnail URL, a link to the file page and the credit Commons has for it. No account, key or backend is needed.
-
-## Install
-
-Put `p5.commons.js` in your sketch folder and load it after p5.js 2.x and before `sketch.js`:
-
-```html
-<script src="p5.commons.js"></script>
-```
-
-Open `sketch.js`, change `term` and run it again. The sketch works without the preview page. The preview uses p5.js 2.3.4 and adds one link, **Surprise me**. It picks a different search from a small drawer. You can change that list too.
-
-## A single image
-
 ```js
-let found;
-
 async function setup() {
-  createCanvas(540, 405);
-  background(241);
+  createCanvas(600, 450);
+  noLoop();
 
-  const { results } = await Commons.search("cyanotype", { limit: 1 });
-  found = results[0] ?? null;
+  const img = await loadCommons("cyanotype algae");
+  if (!img) return text("No image found.", 20, 30);
 
-  if (!found?.preview) {
-    text("No image to draw.", 20, 30);
-    return;
-  }
-
-  const img = await loadImage(found.preview);
-  const scale = min(width / img.width, height / img.height);
-  image(img, 0, 0, img.width * scale, img.height * scale);
-  console.info(found.credit);
+  image(img, 0, 0, width, height, 0, 0, img.width, img.height, COVER);
+  console.info(img.commons.credit);
 }
 ```
 
-`found` keeps the record in the sketch while the page is open. If you already have the URL you want, use `loadImage()` with that URL and keep the credit with it. You do not need another search.
+Search Wikimedia Commons from a p5.js 2.x sketch and get a `p5.Image`. Draw it, sample pixels, apply filters or use it as a texture. Its Commons record lives on `img.commons`.
 
-## Small sketches
+## Install
 
-- [One image](examples/one_image/). Draw an exact file or the first result for a search term.
-- [One at random](examples/one_at_random/). Pick one of up to twelve results for the same term.
-- [A 3 × 3 grid](examples/grid_3x3/). Place nine images, keeping the whole of each one. Try `COVER` in the sketch to fill the squares.
-- [Fill the canvas](examples/fill_the_canvas/). Use the same image as One image and let p5 crop it to the canvas.
+Copy [p5.commons.js](p5.commons.js) into your project. In the p5 Web Editor, upload that one file and add the middle script tag to your existing HTML.
 
-Each preview links to its own `sketch.js`. Copy it into a p5.js 2.x sketch with the library loaded. The p5 `image()` call handles `CONTAIN` and `COVER`; the library only searches.
+```html
+<script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
+<script src="p5.commons.js"></script>
+<script src="sketch.js"></script>
+```
 
-## Search
+Run the sketch above. You need internet access to Commons. No search page, server-side code, API key or account is required. Load images once in async setup or on a user action. Reuse them in draw.
 
-`Commons.search(query, options)` returns `{ results, next }`. `p5.Commons.search` is the same function if p5.js is already loaded. A regular query looks for bitmap files. A query starting with `File:` looks up an exact name, including an SVG if Commons supplies a thumbnail.
+## Choose images in code
 
-| Option | Default | What it does |
-| --- | --- | --- |
-| `limit` | 12 | Asks for 1 to 25 candidates per page. There can be fewer usable images. |
-| `width` | 640 | Requests a thumbnail with a maximum width and height from 160 to 1600 px. |
-| `language` | `en` | Asks for metadata in English or, with `nl`, in Dutch. |
-| `signal` | | An optional `AbortSignal`. |
-| `cursor` | | Pass the returned `next` back with the same search term for the next page. |
+```js
+// First usable result
+const fern = await loadCommons("botanical illustration fern");
 
-`next` is null when there is no further page. Results include `title`, `preview`, `original`, `file`, image dimensions, `author`, `attribution`, `sourceCredit`, `license`, `licenseURL`, `restrictions` and `credit`. `preview` can be null. The library leaves it empty rather than loading the full image in its place. Failed requests reject the promise; an HTTP error includes `error.status`.
+// Random pick from the first twelve candidates
+const moon = await loadCommons("woodcut moon", { random: true });
 
-Check the Commons file page before reusing an image. Some files have extra conditions, and not every record has a complete credit.
+// Exact Commons filename
+const print = await loadCommons("File:Photogramme cyanotype.jpg");
 
-## Tests
+// Up to nine p5 images, each with its own credit
+const tiles = await loadCommonsSet("woodcut moon", 9, { width: 400 });
+console.table(tiles.map(img => img.commons.credit));
+```
 
-Run `node --test tests/*.test.cjs`. These tests use small fixtures. A live search needs a connection to Wikimedia Commons.
+To keep a discovery across runs, copy the exact filename printed by
+`console.log("File:" + img.commons.title)` into your next call. Search rankings can change.
 
-## Related work
+[Mirror sketch](sketch.js) · [One image](examples/one_image/sketch.js) · [Random pick](examples/one_at_random/sketch.js) · [Grid](examples/grid_3x3/sketch.js) · [Fill the canvas](examples/fill_the_canvas/sketch.js)
 
-[Wikimedia Commons](https://commons.wikimedia.org/) contributors maintain the files and their records. The library uses the MediaWiki [Search](https://www.mediawiki.org/wiki/API:Search) and [Imageinfo](https://www.mediawiki.org/wiki/API:Imageinfo) APIs. [p5.js](https://p5js.org/) draws the thumbnail; [p5.merz](https://github.com/seb-prjcts-be/p5.merz) was a reference for the search, not a dependency.
+## Instance mode
+
+```js
+new p5(p => {
+  p.setup = async () => {
+    p.createCanvas(480, 480);
+    p.noLoop();
+    const img = await p.loadCommons("moon crater");
+    if (img) p.image(img, 0, 0, p.width, p.height);
+  };
+});
+```
+
+## Loaders
+
+- `loadCommons(queryOrRecord, options)` returns a promise for one image or `null` if there is no preview.
+- `loadCommonsSet(query, count, options)` returns a promise for an array of up to 1–25 images. An empty search gives `[]`. The loader tries up to three downloads at once and keeps search order by default.
+
+Both loaders use one page of candidates. They skip missing previews and try the next candidate when a thumbnail fails. If every attempted download fails, the promise rejects. A partially successful set returns the images that loaded. Catch request errors in your sketch if you need a custom fallback.
+
+| Option | Effect |
+| --- | --- |
+| `random` | Pick without replacement using p5's random generator. Defaults to false. |
+| `limit` | Search pool size from 1 to 25. Defaults to the desired count plus three, at least twelve for random picks, capped at 25. |
+| `width` | Request a thumbnail bounded in both dimensions, 160–1600 px. Defaults to 640. |
+| `language` | Metadata language, `en` by default or `nl`. |
+| `signal` | AbortSignal for search. Already-started p5 downloads can finish, but their results are discarded on cancellation. |
+| `cursor` | Continue a previous search with the same query. |
+
+## Inspect records before downloading
+
+```js
+const { results, next } = await Commons.search("jellyfish", { limit: 8 });
+console.table(results.map(({ title, author, license }) => ({ title, author, license })));
+
+const wide = results.find(r => r.preview && r.width > r.height);
+if (wide) {
+  const img = await loadCommons(wide); // No second search
+  image(img, 0, 0);
+}
+
+if (next) {
+  const page = await Commons.search("jellyfish", { cursor: next, limit: 8 });
+  console.table(page.results);
+}
+```
+
+`Commons.search(query, options)` and `p5.Commons.search` return a promise for `{ results, next }` without downloading images. The default limit is 12. The cursor is null on the last page. Regular searches request bitmaps. A `File:` query looks up an exact file, including SVGs with raster previews. Search errors reject the promise. HTTP errors expose `status` and `retryAfter`.
+
+Each record includes `id`, `title`, `preview`, `original`, `file`, `width`, `height`, `previewWidth`, `previewHeight`, `author`, `attribution`, `sourceCredit`, `license`, `licenseURL`, `attributionRequired`, `restrictions` and `credit`. The loaders never substitute a full original for a missing preview.
+
+Check `img.commons.file` before publishing. The credit combines available metadata and may be incomplete. Keep the record alongside any derivative images you create.
+
+## Development
+
+Run `node --test tests/*.test.cjs` for offline fixture tests. Open [the demo](./) for a live sketch. The demo reads the same [sketch.js](sketch.js) it runs.
+
+The library uses the MediaWiki [Search](https://www.mediawiki.org/wiki/API:Search) and [Imageinfo](https://www.mediawiki.org/wiki/API:Imageinfo) APIs. [Wikimedia Commons](https://commons.wikimedia.org/) contributors maintain the files and metadata. [p5.merz](https://github.com/seb-prjcts-be/p5.merz) inspired the search implementation.

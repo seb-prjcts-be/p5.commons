@@ -1,13 +1,23 @@
-*{box-sizing:border-box}
-:root{color-scheme:light;--paper:#f1f1f1;--ink:#111;--dim:#484542;--red:#a00000;--line:#c7c3bd}
-body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif}
-main{width:min(100%,760px);margin:auto;padding:32px clamp(14px,5vw,36px) 48px}
-h1,p{margin:0} h1{font-size:clamp(28px,5vw,42px);line-height:1.05;font-weight:650;letter-spacing:-.04em}
-header p{margin-top:8px} #controls{margin:18px 0 8px}
-a{color:var(--red);text-underline-offset:.18em} a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:2px solid #1e5273;outline-offset:3px}
-#canvas{background:#e8e4de;aspect-ratio:4/3;border:1px solid var(--line);overflow:hidden}
-#canvas canvas{display:block;width:100%!important;height:auto!important}
-#status,#credit,.note{margin-top:8px;font-size:.88rem;color:var(--dim);overflow-wrap:anywhere}
-#credit:empty{display:none}
-nav{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+* { box-sizing: border-box }
+body { margin: 0; background: #f7f7f2; color: #141c32; font: 16px/1.5 system-ui,sans-serif }
+main { width: min(94%, 720px); margin: auto; padding: 5vh 0 }
+.home { max-width: 1150px; width: 92% }
+h1, p, pre, figure, ul { margin: 0 }
+h1 { font-size: clamp(32px, 5vw, 64px); letter-spacing: -.065em; line-height: 1.1 }
+p { margin-top: 8px }
+.intro { font-size: clamp(19px, 2vw, 25px); letter-spacing: -.025em; margin-top: 24px }
+a, button { color: #173cbe; text-underline-offset: .2em }
+.home header, .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+.download { background: #173cbe; color: white; text-decoration: none; padding: 10px 16px; font-weight: 600 }
+.demo { display: grid; grid-template-columns: 1.23fr 1fr; gap: 28px; margin: 32px 0 }
+section, figure { min-width: 0 }
+section { align-self: start; background: #fff; border: 1px solid #cdd2df }
+.bar { border-bottom: 1px solid #cdd2df; padding: 12px 18px; font: 14px monospace }
+button { background: none; border: none; cursor: pointer; font: inherit }
+button:hover { text-decoration: underline }
+pre { padding: 18px; overflow-x: auto; color: #182b75; font: 14px/1.65 Consolas, monospace; tab-size: 2 }
+#sheet { aspect-ratio: 1; background: #e4e9f4; display: grid; place-items: center; overflow-wrap: anywhere }
+#sheet canvas { display: block; width: 100% !important; height: auto !important }
+#credits { margin-top: 10px; padding: 0; list-style: none; overflow-wrap: anywhere; font-size: 13px; color: #47516b }
+nav { display: flex; flex-wrap: wrap; gap: 10px 24px; border-top: 1px solid #cdd2df; margin-top: 20px; padding: 16px 0 }
+@media (max-width: 920px) { .demo { grid-template-columns: 1fr } figure { width: min(100%, 560px) } }

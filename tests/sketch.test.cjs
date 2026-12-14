@@ -1,50 +1,69 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
-const fs = require('node:fs');
-const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname, '../sketch.js'), 'utf8');
-const item = name => ({ title: name, preview: name, credit: 'credit ' + name });
-function sketch(search, loadImage = async name => ({ name, width: 100, height: 50 })) {
-  const calls = [], drawn = [], logs = [];
-  const ctx = vm.createContext({ Commons: { search(query, options) {
-    calls.push(query);
-    assert.equal(options.limit, 1);
-    return search(query, options);
-  } }, loadImage, background() {}, width: 640, height: 480,
-  min: Math.min, image(img, ...coords) { drawn.push([img.name, ...coords]); },
-  console: { info: text => logs.push(text), error: text => logs.push(String(text)) },
-  AbortController, setTimeout, clearTimeout, noLoop() {}, describe() {}, createCanvas() { return {}; } });
-  vm.runInContext(source,ctx);
-  return { calls, drawn, logs, value: () => vm.runInContext('found',ctx), run: code => vm.runInContext(code,ctx) };
-}
-test('the ordinary sketch draws with no page controls or document', async () => {
-  const app = sketch(async q => ({results:[item(q)]}));
-  app.run('setup()');
-  await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(app.calls,['cyanotype']);
-  assert.deepEqual(app.drawn,[['cyanotype',0,80,640,320]]);
-  assert.equal(app.value().title,'cyanotype');
-  assert.ok(app.logs.includes('credit cyanotype'));
+const fixture = require('./fixture.cjs');
+
+test('loads a chosen record once, without another search',async()=>{
+  const {p,Commons,calls,loaded}=fixture([1,2]);
+  const {results}=await Commons.search('moon');
+  const img=await p.loadCommons(results[1]);
+  assert.equal(img.commons,results[1]);
+  assert.equal(img.id,2);
+  assert.equal(calls.length,1);
+  assert.deepEqual(loaded,[2]);
 });
-test('Surprise searches two different terms without another service', async () => {
-  const app = sketch(async q => ({results:[item(q)]}));
-  await app.run('surpriseMe()');
-  await app.run('surpriseMe()');
-  assert.equal(app.calls.length,2);
-  assert.notEqual(app.calls[0],app.calls[1]);
-  assert.equal(app.value().title,app.calls[1]);
+
+test('one image skips missing and broken previews and preserves its credit',async()=>{
+  const {p,loaded}=fixture([0,1,2,3],[1]);
+  const img=await p.loadCommons('moon');
+  assert.deepEqual(loaded,[1,2]);
+  assert.match(img.commons.credit,/Image 2/);
 });
-test('late images and failed searches cannot replace the last drawn image', async () => {
-  let complete;
-  const app = sketch(async q => ({results: q === 'empty' ? [] : [item(q)]}), name =>
-    name === 'slow' ? new Promise(resolve => { complete = resolve; }) : Promise.resolve({name,width:32,height:32}));
-  const slow = app.run('searchAndDraw("slow")');
-  await new Promise(resolve => setImmediate(resolve));
-  await app.run('searchAndDraw("new")');
-  complete({name:'slow',width:32,height:32});
-  await slow;
-  await app.run('searchAndDraw("empty")');
-  assert.equal(app.value().title,'new');
-  assert.deepEqual(app.drawn.map(row=>row[0]),['new']);
+
+test('random uses the p5 instance and samples without replacement',async()=>{
+  const {p,calls,loaded}=fixture([1,0,2,3]);
+  const imgs=await p.loadCommonsSet('moon',2,{random:true,width:400});
+  assert.equal(calls[0].get('gsrlimit'),'12');
+  assert.equal(calls[0].get('iiurlwidth'),'400');
+  assert.deepEqual(loaded,[3,2]);
+  assert.deepEqual(Array.from(imgs,img=>img.commons.id),[3,2]);
+});
+
+test('large random sets ask for enough candidates',async()=>{
+  const {p,calls}=fixture([]);
+  await p.loadCommonsSet('moon',20,{random:true});
+  assert.equal(calls[0].get('gsrlimit'),'23');
+});
+
+test('partial sets keep rank with up to three concurrent downloads',async()=>{
+  const {p}=fixture([1,2,3,4,5],[2]);
+  const load=p.loadImage.bind(p);
+  let active=0, peak=0;
+  p.loadImage=async url=>{
+    peak=Math.max(peak,++active);
+    await new Promise(resolve=>setTimeout(resolve,url.endsWith('/1')?12:1));
+    active--;
+    return load(url);
+  };
+  const imgs=await p.loadCommonsSet('moon',6);
+  assert.equal(peak,3);
+  assert.deepEqual(Array.from(imgs,img=>img.id),[1,3,4,5]);
+});
+
+test('empty results differ from failed loads and invalid counts',async()=>{
+  const {p,loaded}=fixture([]);
+  assert.equal(await p.loadCommons('moon'),null);
+  assert.equal((await p.loadCommonsSet('moon',3)).length,0);
+  assert.equal(await p.loadCommons({preview:'https://example.com/image.jpg'}),null);
+  assert.equal(loaded.length,0);
+  for (const n of [0,1.5,26]) await assert.rejects(p.loadCommonsSet('moon',n),/count/);
+  await assert.rejects(fixture([1],[1]).p.loadCommons('broken'),/Broken 1/);
+});
+
+test('abort during loading discards late results and stops the next batch',async()=>{
+  const {p,loaded}=fixture([1,2,3,4]);
+  const controller=new AbortController();
+  const load=p.loadImage.bind(p);
+  p.loadImage=async url=>{const img=await load(url);controller.abort();return img;};
+  await assert.rejects(p.loadCommonsSet('moon',4,{signal:controller.signal}),{name:'AbortError'});
+  assert.deepEqual(loaded,[1,2,3]);
 });
