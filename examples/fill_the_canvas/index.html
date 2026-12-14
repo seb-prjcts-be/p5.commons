@@ -12,6 +12,7 @@
 </head>
 <body>
   <main class="example">
+    <a href="../../#reference">&larr; All snippets</a>
     <header><h1>Fill the canvas</h1><p>The same image as One image, cropped to fill the canvas.</p></header>
     <details>
       <summary>Install in index.html</summary>
@@ -22,10 +23,27 @@
       </section>
     </details>
     <div class="demo">
-      <section>
-        <div class="bar"><a href="sketch.js">sketch.js</a><button data-copy="source" aria-live="polite" disabled>Copy sketch</button></div>
-        <pre><code id="source">Loading sketch.js…</code></pre>
-      </section>
+      <div class="lesson">
+        <article>
+          <h2>Crop an image to fit</h2>
+          <section>
+            <div class="bar">Inside async setup()<button data-copy="snippet-4" aria-live="polite">Copy snippet</button></div>
+            <pre><code id="snippet-4">const img = await loadCommons(
+  "File:Photogramme cyanotype.jpg"
+);
+if (img) {
+  image(img, 0, 0, width, height,
+    0, 0, img.width, img.height, COVER);
+}</code></pre>
+          </section>
+          <p>The library returns a <code>p5.Image</code>. In p5&rsquo;s <code>image()</code>, the first rectangle sets the destination and the second selects the full source. <code>COVER</code> crops the edges. Use <code>CONTAIN</code> to keep the whole image.</p>
+        </article>
+        <p class="hint">Paste the snippet after <code>createCanvas()</code> in <code>async function setup()</code>. Use <code>await</code> to wait for the results.</p>
+        <section>
+          <div class="bar"><a href="sketch.js">Full sketch.js</a><button data-copy="source" aria-live="polite" disabled>Copy sketch</button></div>
+          <pre><code id="source">Loading sketch.js…</code></pre>
+        </section>
+      </div>
       <figure>
         <div id="sheet" class="landscape" role="status">Loading from Commons…</div>
         <figcaption><ul id="credits" hidden></ul></figcaption>

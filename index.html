@@ -17,7 +17,7 @@
       <a class="download" href="p5.commons.js" download>↓ Download library</a>
     </header>
     <p class="intro">Load Wikimedia Commons images directly in your p5.js sketch.</p>
-    <p>Include <a href="p5.commons.js">p5.commons.js</a> after p5.js 2.x and before your sketch. Change the words inside <code>loadCommons()</code> and run.</p>
+    <p>Include <a href="p5.commons.js">p5.commons.js</a> after p5.js 2.x and before your sketch. <a href="#reference">Browse all snippets &darr;</a></p>
     <details>
       <summary>Install in index.html</summary>
       <p>Paste this after p5.js 2.x and before your sketch.</p>
@@ -27,21 +27,122 @@
       </section>
     </details>
     <div class="demo">
-      <section>
-        <div class="bar"><a href="sketch.js">sketch.js</a><button data-copy="source" aria-live="polite" disabled>Copy sketch</button></div>
-        <pre><code id="source">Loading sketch.js…</code></pre>
-      </section>
+      <div class="lesson">
+        <article>
+          <h2>Search by keyword</h2>
+          <section>
+            <div class="bar">Inside async setup()<button data-copy="snippet-0" aria-live="polite">Copy snippet</button></div>
+            <pre><code id="snippet-0">const img = await loadCommons(
+  "Anna Atkins cyanotype algae"
+);
+if (img) image(img, 0, 0);</code></pre>
+          </section>
+          <p>Replace the search text with any subject. <code>loadCommons()</code> returns the first usable <code>p5.Image</code> or <code>null</code> if no preview is available. The sketch below draws the same image four times.</p>
+        </article>
+        <p class="hint">Paste the snippet after <code>createCanvas()</code> in <code>async function setup()</code>. Use <code>await</code> to wait for the results.</p>
+        <section>
+          <div class="bar"><a href="sketch.js">Full sketch.js</a><button data-copy="source" aria-live="polite" disabled>Copy sketch</button></div>
+          <pre><code id="source">Loading sketch.js…</code></pre>
+        </section>
+      </div>
       <figure>
         <div id="sheet" role="status">Loading from Commons…</div>
         <figcaption><ul id="credits" hidden></ul></figcaption>
       </figure>
+    </div>
+    <h2 id="reference">Code snippets</h2>
+    <p>Try one snippet at a time inside <code>async function setup()</code>, after creating your canvas. Catch request errors with <code>try&hellip;catch</code>.</p>
+    <div class="reference">
+      <article>
+          <h2>Load an exact file</h2>
+          <section>
+            <div class="bar">Inside async setup()<button data-copy="snippet-1" aria-live="polite">Copy snippet</button></div>
+            <pre><code id="snippet-1">const img = await loadCommons(
+  "File:Photogramme cyanotype.jpg"
+);
+if (img) image(img, 0, 0);</code></pre>
+          </section>
+          <p>Start the title with <code>File:</code> and include its extension. To reuse a search result, get its filename with <code>"File:" + img.commons.title</code>.</p>
+          <a class="example-link" href="examples/one_image/">See the full sketch &rarr;</a>
+        </article>
+      <article>
+          <h2>Pick a random image</h2>
+          <section>
+            <div class="bar">Inside async setup()<button data-copy="snippet-2" aria-live="polite">Copy snippet</button></div>
+            <pre><code id="snippet-2">const img = await loadCommons("woodcut moon", {
+  random: true
+});
+if (img) image(img, 0, 0);</code></pre>
+          </section>
+          <p>The loader picks from the usable previews in the first 12 results. Add <code>limit: 5</code> beside <code>random: true</code> to narrow the pool. Each call makes a new search.</p>
+          <a class="example-link" href="examples/one_at_random/">See the full sketch &rarr;</a>
+        </article>
+      <article>
+          <h2>Load a set of images</h2>
+          <section>
+            <div class="bar">Inside async setup()<button data-copy="snippet-3" aria-live="polite">Copy snippet</button></div>
+            <pre><code id="snippet-3">const tiles = await loadCommonsSet(
+  "woodcut moon", 9, { width: 400 }
+);
+tiles.forEach((img, i) =&gt; {
+  image(img, (i % 3) * 100, floor(i / 3) * 100,
+    100, 100);
+});</code></pre>
+          </section>
+          <p>The second argument requests up to nine images. <code>width</code> controls thumbnail size. The returned array can be shorter, so loop over the images you received. The sketch below fits each image inside its cell.</p>
+          <a class="example-link" href="examples/grid_3x3/">See the full sketch &rarr;</a>
+        </article>
+      <article>
+          <h2>Crop an image to fit</h2>
+          <section>
+            <div class="bar">Inside async setup()<button data-copy="snippet-4" aria-live="polite">Copy snippet</button></div>
+            <pre><code id="snippet-4">const img = await loadCommons(
+  "File:Photogramme cyanotype.jpg"
+);
+if (img) {
+  image(img, 0, 0, width, height,
+    0, 0, img.width, img.height, COVER);
+}</code></pre>
+          </section>
+          <p>The library returns a <code>p5.Image</code>. In p5&rsquo;s <code>image()</code>, the first rectangle sets the destination and the second selects the full source. <code>COVER</code> crops the edges. Use <code>CONTAIN</code> to keep the whole image.</p>
+          <a class="example-link" href="examples/fill_the_canvas/">See the full sketch &rarr;</a>
+        </article>
+      <article>
+          <h2>Read the credit</h2>
+          <section>
+            <div class="bar">Inside async setup()<button data-copy="snippet-5" aria-live="polite">Copy snippet</button></div>
+            <pre><code id="snippet-5">const img = await loadCommons("cyanotype");
+if (img) {
+  console.info(img.commons.credit);
+  console.info(img.commons.file);
+}</code></pre>
+          </section>
+          <p>Each loaded image carries a Commons record. Use <code>credit</code> for the available attribution and <code>file</code> to check the original licence and restrictions.</p>
+        </article>
+      <article>
+          <h2>Inspect results before loading</h2>
+          <section>
+            <div class="bar">Inside async setup()<button data-copy="snippet-6" aria-live="polite">Copy snippet</button></div>
+            <pre><code id="snippet-6">const { results } = await Commons.search(
+  "jellyfish", { limit: 8 }
+);
+const wide = results.find(item =&gt;
+  item.preview &amp;&amp; item.width &gt; item.height
+);
+if (wide) {
+  const img = await loadCommons(wide);
+  if (img) image(img, 0, 0);
+}</code></pre>
+          </section>
+          <p>Search returns records without downloading thumbnails. Pick a record and pass it to <code>loadCommons()</code> to load just that image without repeating the search.</p>
+        </article>
     </div>
     <nav aria-label="Examples and reference">
       <a href="examples/one_image/">One image</a>
       <a href="examples/one_at_random/">Random pick</a>
       <a href="examples/grid_3x3/">3 × 3 grid</a>
       <a href="examples/fill_the_canvas/">Fill the canvas</a>
-      <a href="README.md">API reference ↗</a>
+      <a href="https://github.com/seb-prjcts-be/p5.commons#readme">API reference ↗</a>
     </nav>
   </main>
 </body>

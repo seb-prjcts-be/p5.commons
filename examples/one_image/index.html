@@ -12,6 +12,7 @@
 </head>
 <body>
   <main class="example">
+    <a href="../../#reference">&larr; All snippets</a>
     <header><h1>One image</h1><p>Change the file name or type a search term. The canvas keeps the whole image.</p></header>
     <details>
       <summary>Install in index.html</summary>
@@ -22,10 +23,24 @@
       </section>
     </details>
     <div class="demo">
-      <section>
-        <div class="bar"><a href="sketch.js">sketch.js</a><button data-copy="source" aria-live="polite" disabled>Copy sketch</button></div>
-        <pre><code id="source">Loading sketch.js…</code></pre>
-      </section>
+      <div class="lesson">
+        <article>
+          <h2>Load an exact file</h2>
+          <section>
+            <div class="bar">Inside async setup()<button data-copy="snippet-1" aria-live="polite">Copy snippet</button></div>
+            <pre><code id="snippet-1">const img = await loadCommons(
+  "File:Photogramme cyanotype.jpg"
+);
+if (img) image(img, 0, 0);</code></pre>
+          </section>
+          <p>Start the title with <code>File:</code> and include its extension. To reuse a search result, get its filename with <code>"File:" + img.commons.title</code>.</p>
+        </article>
+        <p class="hint">Paste the snippet after <code>createCanvas()</code> in <code>async function setup()</code>. Use <code>await</code> to wait for the results.</p>
+        <section>
+          <div class="bar"><a href="sketch.js">Full sketch.js</a><button data-copy="source" aria-live="polite" disabled>Copy sketch</button></div>
+          <pre><code id="source">Loading sketch.js…</code></pre>
+        </section>
+      </div>
       <figure>
         <div id="sheet" class="landscape" role="status">Loading from Commons…</div>
         <figcaption><ul id="credits" hidden></ul></figcaption>

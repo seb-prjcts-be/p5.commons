@@ -14,6 +14,18 @@ a, button { color: #173cbe; text-underline-offset: .2em }
 .home header, .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
 .download { background: #173cbe; color: white; text-decoration: none; padding: 10px 16px; font-weight: 600 }
 .demo { display: grid; grid-template-columns: 1.23fr 1fr; gap: 28px; margin: 32px 0 }
+.lesson, article { min-width: 0 }
+.example header { margin-top: 16px }
+h2 { font-size: 22px; letter-spacing: -.03em; margin: 0 0 12px }
+#reference { padding-top: 28px; border-top: 1px solid #cdd2df; font-size: 32px }
+.reference { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 36px 28px; margin: 28px 0 44px }
+.example-link { display: inline-block; margin-top: 10px }
+.hint { margin: 12px 0 24px; color: #47516b; font-size: 15px }
+article .bar { background: #e7edff }
+article pre { white-space: pre-wrap; overflow-wrap: anywhere }
+article button { font-weight: bold }
+mark { background: #deebff; color: #10329e; font-weight: bold }
+@media (max-width: 920px) { .reference { grid-template-columns: 1fr } }
 section, figure { min-width: 0 }
 section { align-self: start; background: #fff; border: 1px solid #cdd2df }
 .bar { border-bottom: 1px solid #cdd2df; padding: 12px 18px; font: 14px monospace }

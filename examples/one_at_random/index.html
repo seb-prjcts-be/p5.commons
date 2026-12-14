@@ -12,6 +12,7 @@
 </head>
 <body>
   <main class="example">
+    <a href="../../#reference">&larr; All snippets</a>
     <header><h1>One at random</h1><p>Draw one of the first twelve search results. Run the sketch again to pick another.</p></header>
     <details>
       <summary>Install in index.html</summary>
@@ -22,10 +23,24 @@
       </section>
     </details>
     <div class="demo">
-      <section>
-        <div class="bar"><a href="sketch.js">sketch.js</a><button data-copy="source" aria-live="polite" disabled>Copy sketch</button></div>
-        <pre><code id="source">Loading sketch.js…</code></pre>
-      </section>
+      <div class="lesson">
+        <article>
+          <h2>Pick a random image</h2>
+          <section>
+            <div class="bar">Inside async setup()<button data-copy="snippet-2" aria-live="polite">Copy snippet</button></div>
+            <pre><code id="snippet-2">const img = await loadCommons("woodcut moon", {
+  random: true
+});
+if (img) image(img, 0, 0);</code></pre>
+          </section>
+          <p>The loader picks from the usable previews in the first 12 results. Add <code>limit: 5</code> beside <code>random: true</code> to narrow the pool. Each call makes a new search.</p>
+        </article>
+        <p class="hint">Paste the snippet after <code>createCanvas()</code> in <code>async function setup()</code>. Use <code>await</code> to wait for the results.</p>
+        <section>
+          <div class="bar"><a href="sketch.js">Full sketch.js</a><button data-copy="source" aria-live="polite" disabled>Copy sketch</button></div>
+          <pre><code id="source">Loading sketch.js…</code></pre>
+        </section>
+      </div>
       <figure>
         <div id="sheet" class="landscape" role="status">Loading from Commons…</div>
         <figcaption><ul id="credits" hidden></ul></figcaption>

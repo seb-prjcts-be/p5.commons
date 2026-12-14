@@ -12,6 +12,7 @@
 </head>
 <body>
   <main class="example">
+    <a href="../../#reference">&larr; All snippets</a>
     <header><h1>A 3 × 3 grid</h1><p>Nine places for nine images. Try COVER in sketch.js to let them fill their squares.</p></header>
     <details>
       <summary>Install in index.html</summary>
@@ -22,10 +23,27 @@
       </section>
     </details>
     <div class="demo">
-      <section>
-        <div class="bar"><a href="sketch.js">sketch.js</a><button data-copy="source" aria-live="polite" disabled>Copy sketch</button></div>
-        <pre><code id="source">Loading sketch.js…</code></pre>
-      </section>
+      <div class="lesson">
+        <article>
+          <h2>Load a set of images</h2>
+          <section>
+            <div class="bar">Inside async setup()<button data-copy="snippet-3" aria-live="polite">Copy snippet</button></div>
+            <pre><code id="snippet-3">const tiles = await loadCommonsSet(
+  "woodcut moon", 9, { width: 400 }
+);
+tiles.forEach((img, i) =&gt; {
+  image(img, (i % 3) * 100, floor(i / 3) * 100,
+    100, 100);
+});</code></pre>
+          </section>
+          <p>The second argument requests up to nine images. <code>width</code> controls thumbnail size. The returned array can be shorter, so loop over the images you received. The sketch below fits each image inside its cell.</p>
+        </article>
+        <p class="hint">Paste the snippet after <code>createCanvas()</code> in <code>async function setup()</code>. Use <code>await</code> to wait for the results.</p>
+        <section>
+          <div class="bar"><a href="sketch.js">Full sketch.js</a><button data-copy="source" aria-live="polite" disabled>Copy sketch</button></div>
+          <pre><code id="source">Loading sketch.js…</code></pre>
+        </section>
+      </div>
       <figure>
         <div id="sheet" role="status">Loading from Commons…</div>
         <figcaption><ul id="credits" hidden></ul></figcaption>

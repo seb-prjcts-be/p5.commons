@@ -24,6 +24,21 @@ window.setup = async function () {
   }
 };
 
+// Emphasize the library calls while keeping the copied text unchanged.
+function showCode(element, code) {
+  const parts = code.split(/(\bloadCommons(?:Set)?\b|\bCommons\.search\b|\.commons\.\w+)/g);
+  element.replaceChildren(...parts.map((part, i) => {
+    if (i % 2 === 0) return part;
+    const mark = document.createElement("mark");
+    mark.textContent = part;
+    return mark;
+  }));
+}
+
+for (const snippet of document.querySelectorAll("article code[id]")) {
+  showCode(snippet, snippet.textContent);
+}
+
 for (const button of document.querySelectorAll("[data-copy]")) {
   const snippet = document.getElementById(button.dataset.copy);
   const label = button.textContent;
@@ -47,7 +62,7 @@ if (source) {
     if (!response.ok) throw new Error();
     return response.text();
   }).then(code => {
-    source.textContent = code;
+    showCode(source, code);
     document.querySelector('[data-copy="source"]').disabled = false;
   }).catch(() => source.textContent = "Open sketch.js to read the code.");
 }
