@@ -1,4 +1,6 @@
-/* p5.commons 0.3.0 | Wikimedia Commons images for p5.js 2.x */
+/* p5.commons 0.3.0 | Wikimedia Commons images for p5.js 2.x
+ * p5.commons by Sebastien Vanblaere | https://sebastienvanblaere.be/
+ */
 (function (root) {
   'use strict';
   const ENDPOINT = 'https://commons.wikimedia.org/w/api.php';

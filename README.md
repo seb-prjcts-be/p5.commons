@@ -1,5 +1,7 @@
 # p5.commons
 
+p5.commons by [Sebastien Vanblaere](https://sebastienvanblaere.be/)
+
 [Showcase](https://seb-prjcts-be.github.io/p5.commons/) · [Try it](https://seb-prjcts-be.github.io/p5.commons/#studio) · [Examples](https://seb-prjcts-be.github.io/p5.commons/#reference) · [Guide](https://seb-prjcts-be.github.io/p5.commons/#guide) · [API](https://seb-prjcts-be.github.io/p5.commons/#api)
 
 ```js
