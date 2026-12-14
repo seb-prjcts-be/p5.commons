@@ -104,7 +104,9 @@ if (next) {
 
 `Commons.search(query, options)` and `p5.Commons.search` return a promise for `{ results, next }` without downloading images. The default limit is 12. The cursor is null on the last page. Regular searches request bitmaps. A `File:` query looks up an exact file, including SVGs with raster previews. Search errors reject the promise. HTTP errors expose `status` and `retryAfter`.
 
-Each record includes `id`, `title`, `preview`, `original`, `file`, `width`, `height`, `previewWidth`, `previewHeight`, `author`, `attribution`, `sourceCredit`, `license`, `licenseURL`, `attributionRequired`, `restrictions` and `credit`. The loaders never substitute a full original for a missing preview.
+Each record includes `id`, `title`, `preview`, `original`, `file`, `width`, `height`, `previewWidth`, `previewHeight`, `author`, `date`, `year`, `description`, `attribution`, `sourceCredit`, `license`, `licenseURL`, `attributionRequired`, `restrictions` and `credit`. The loaders never substitute a full original for a missing preview.
+
+`found.commons.author`, `found.commons.date` and `found.commons.description` are plain text or empty strings when missing. The creation date can be approximate, such as “circa 1850”. `found.commons.year` is the first four-digit year in that text as a number, or `null` if unavailable.
 
 Check `img.commons.file` before publishing. The credit combines available metadata and may be incomplete. Keep the record alongside any derivative images you create.
 

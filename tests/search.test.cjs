@@ -45,6 +45,28 @@ test('searches only files and keeps search rank without credentials',async t=>{
   assert.equal(result.results[0].attributionRequired,true);
   assert.equal(result.next,null);
 });
+test('reads creation dates and descriptions as plain text', async t=>{
+  const pages = [entry(1,1),entry(2,2),entry(3,3)];
+  Object.assign(pages[0].imageinfo[0].extmetadata, {
+    DateTimeOriginal:{value:'1902-08-03 12:00:00'},
+    ImageDescription:{value:'<b>Sea</b> &amp; sky'}
+  });
+  pages[1].imageinfo[0].extmetadata.DateTimeOriginal={value:'circa <i>1850</i>–1860'};
+  delete pages[2].imageinfo[0].extmetadata;
+  fake(t,async url=>{
+    const fields=new URL(url).searchParams.get('iiextmetadatafilter').split('|');
+    assert.ok(fields.includes('DateTimeOriginal') && fields.includes('ImageDescription'));
+    return reply({query:{pages}});
+  });
+  const {results:[exact,approx,missing]}=await Commons.search('sea');
+  assert.equal(exact.description,'Sea & sky');
+  assert.equal(exact.date,'1902-08-03 12:00:00');
+  assert.equal(exact.year,1902);
+  assert.equal(approx.year,1850);
+  assert.equal(missing.date,'');
+  assert.equal(missing.year,null);
+  assert.equal(missing.description,'');
+});
 test('keeps pagination attached to the original query', async t=>{
   let count=0;
   fake(t,async(url)=>{

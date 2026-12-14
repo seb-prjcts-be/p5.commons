@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const ENDPOINT = 'https://commons.wikimedia.org/w/api.php';
-  const fields = 'Artist|Credit|Attribution|LicenseShortName|LicenseUrl|AttributionRequired|Restrictions';
+  const fields = 'Artist|DateTimeOriginal|ImageDescription|Credit|Attribution|LicenseShortName|LicenseUrl|AttributionRequired|Restrictions';
   const bounded = (n, min, max, fallback) => Number.isFinite(n) ? Math.min(max, Math.max(min, Math.trunc(n))) : fallback;
   function https(value, hosts) {
     try {
@@ -41,11 +41,14 @@
     const meta = info.extmetadata ?? {};
     const extract = key => plain(meta[key]?.value);
     const author = extract('Artist'), attribution = extract('Attribution'), sourceCredit = extract('Credit');
+    const date = extract('DateTimeOriginal'), description = extract('ImageDescription');
+    const year = Number(date.match(/(?:^|\D)(\d{4})(?!\d)/)?.[1]) || null;
     const license = extract('LicenseShortName'), licenseURL = https(meta.LicenseUrl?.value);
     const restrictions = extract('Restrictions');
     return { id: page.pageid, title, preview, original, file, width: info.width ?? null,
       height: info.height ?? null, previewWidth: preview ? (info.thumbwidth ?? null) : null,
-      previewHeight: preview ? (info.thumbheight ?? null) : null, author, attribution, sourceCredit,
+      previewHeight: preview ? (info.thumbheight ?? null) : null, author, date, year, description,
+      attribution, sourceCredit,
       license, licenseURL, restrictions, attributionRequired: /^(true|yes|1)$/i.test(extract('AttributionRequired')),
       credit: [...new Set([title, attribution || author, sourceCredit, license, licenseURL, file].filter(Boolean))].join(' · ') };
   }
