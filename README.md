@@ -27,6 +27,7 @@ Search Wikimedia Commons from a p5.js 2.x sketch and get a `p5.Image`. Draw it, 
 const found = await loadCommons("cyanotype");
 if (found) {
   console.info({
+    id: found.commons.id,
     author: found.commons.author,
     date: found.commons.date,
     year: found.commons.year,
@@ -39,6 +40,7 @@ if (found) {
 
 | Field | Value |
 | --- | --- |
+| `found.commons.id` | Unique numeric Commons page ID. [Load the image again](#find-an-image-keep-an-image) with this number. |
 | `found.commons.author` | The artist or creator credited on Commons. |
 | `found.commons.date` | The creation date as written on Commons. It can be approximate, such as "circa 1850". |
 | `found.commons.year` | The first four-digit year in the date as a number, or `null` if unavailable. For "1850–1860" this gives 1850. |
@@ -48,11 +50,11 @@ Missing text is an empty string. Search results expose the same fields directly,
 
 ## Install
 
-In the p5 Web Editor, paste the middle line after p5.js and before your sketch. It loads [p5.commons 0.4.0](CHANGELOG.md) from a fixed commit.
+In the p5 Web Editor, paste the middle line after p5.js and before your sketch. It loads [p5.commons 0.5.0](CHANGELOG.md) from a fixed commit.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/p5@2.3.4/lib/p5.min.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/seb-prjcts-be/p5.commons@6b898c28b29fa49339d15660a877980c9283a5e8/p5.commons.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/seb-prjcts-be/p5.commons@cf184e4319cb05612b12e3cdfd05573d888ccd67/p5.commons.js"></script>
 <script src="sketch.js"></script>
 ```
 
@@ -77,8 +79,26 @@ const tiles = await loadCommonsSet("woodcut moon", 9, { width: 400 });
 console.table(tiles.map(img => img.commons.credit));
 ```
 
-To keep a discovery across runs, copy the exact filename printed by
-`console.log("File:" + img.commons.title)` into your next call. Search rankings can change.
+## Find an image, keep an image
+
+Run this inside `async setup()` after creating the canvas. Copy the ID from the console when you find an image you like.
+
+```js
+const found = await loadCommons("woodcut moon", { random: true });
+if (found) {
+  image(found, 0, 0);
+  console.info(found.commons.id);
+}
+```
+
+Replace that code with the following snippet and substitute your ID for `17049754`, the ID of `File:Photogramme cyanotype.jpg`.
+
+```js
+const found = await loadCommons(17049754);
+if (found) image(found, 0, 0);
+```
+
+Use a positive integer without quotes. Quoted digits are a search term. The ID follows the file page through renames and loads its current version. If the file is deleted or has no usable preview, `loadCommons()` returns `null`.
 
 [Mirror sketch](sketch.js) · [One image](examples/one_image/sketch.js) · [Random pick](examples/one_at_random/sketch.js) · [Grid](examples/grid_3x3/sketch.js) · [Fill the canvas](examples/fill_the_canvas/sketch.js)
 
@@ -129,7 +149,7 @@ if (next) {
 }
 ```
 
-`Commons.search(query, options)` and `p5.Commons.search` return a promise for `{ results, next }` without downloading images. The default limit is 12. The cursor is null on the last page. Regular searches request bitmaps. A `File:` query looks up an exact file, including SVGs with raster previews. Search errors reject the promise. HTTP errors expose `status` and `retryAfter`.
+`Commons.search(query, options)` and `p5.Commons.search` return a promise for `{ results, next }` without downloading images. The default limit is 12. The cursor is null on the last page. Regular searches request bitmaps. A numeric page ID or a `File:` query looks up an exact file, including SVGs with raster previews. Search errors reject the promise. HTTP errors expose `status` and `retryAfter`.
 
 Each record includes `id`, `title`, `preview`, `original`, `file`, `width`, `height`, `previewWidth`, `previewHeight`, `author`, `date`, `year`, `description`, `attribution`, `sourceCredit`, `license`, `licenseURL`, `attributionRequired`, `restrictions` and `credit`. The loaders never substitute a full original for a missing preview.
 

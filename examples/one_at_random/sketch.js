@@ -11,5 +11,6 @@ async function setup() {
   image(found, 0, 0, width, height,
     0, 0, found.width, found.height, CONTAIN);
   describe(found.commons.title);
+  console.info(found.commons.id);
   console.info(found.commons.credit);
 }

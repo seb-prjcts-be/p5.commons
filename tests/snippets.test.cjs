@@ -13,7 +13,7 @@ function snippets(folder) {
 
 const reference = snippets('');
 test('example snippets match the homepage reference', () => {
-  assert.equal(reference.size, 7);
+  assert.equal(reference.size, 8);
   for (const folder of ['one_image', 'one_at_random', 'grid_3x3', 'fill_the_canvas']) {
     const example = snippets('examples/' + folder);
     assert.equal(example.size, 1);

@@ -22,7 +22,7 @@ window.setup = async function () {
       const link = document.createElement("a");
       link.href = item.file;
       link.textContent = item.title;
-      row.append(link, " · " + [item.attribution || item.author || "Creator not listed",
+      row.append(link, " · " + ["ID " + item.id, item.attribution || item.author || "Creator not listed",
         item.sourceCredit, item.license || "Check the licence on Commons"].filter(Boolean).join(" · "));
       credits.append(row);
     }

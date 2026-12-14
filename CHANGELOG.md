@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Pass a numeric Commons page ID to `loadCommons()` or `Commons.search()` to look up one file.
+- Find IDs in the example credits and reuse them in sketches copied from the studio.
+
+[Source for 0.5.0](https://github.com/seb-prjcts-be/p5.commons/tree/cf184e4319cb05612b12e3cdfd05573d888ccd67)
+
 ## 0.4.0
 
 - Read the creation date, year and description alongside the author on loaded images and search results.
