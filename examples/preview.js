@@ -17,16 +17,45 @@ window.setup = async function () {
     await sketchSetup();
     sheet.replaceChildren(document.querySelector("canvas"));
     const images = Array.isArray(found) ? found : found ? [found] : [];
-    for (const { commons: item } of images) {
+    images.forEach(({ commons: item }, index) => {
       const row = document.createElement("li");
       const link = document.createElement("a");
       link.href = item.file;
       link.textContent = item.title;
-      row.append(link, " · " + ["ID " + item.id, item.attribution || item.author || "Creator not listed",
-        item.sourceCredit, item.license || "Check the licence on Commons"].filter(Boolean).join(" · "));
+      // The full credit is the complete line the page always showed.
+      const name = item.attribution || item.author || "Creator not listed";
+      const licence = item.license || "Check the licence on Commons";
+      const full = ["ID " + item.id, name, item.sourceCredit, licence].filter(Boolean);
+      // The short line keeps the creator, unless that text is a long sentence or a link.
+      const sentence = name.length > 80 || /https?:\/\//i.test(name) ||
+        (/[.!?]$/.test(name) && name.split(/\s+/).length >= 6);
+      const short = [sentence ? "See full credit" : name, licence];
+      const text = document.createElement("span");
+      text.id = "credit-text-" + index;
+      const show = open => text.textContent = " · " + (open ? full : short).join(" · ");
+      show(false);
+      row.append(link, text);
+      if (full.join() !== short.join()) {
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "more";
+        toggle.textContent = "Read more";
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-controls", text.id);
+        toggle.onclick = () => {
+          const open = toggle.getAttribute("aria-expanded") !== "true";
+          show(open);
+          toggle.setAttribute("aria-expanded", String(open));
+          toggle.textContent = open ? "Show less" : "Read more";
+        };
+        row.append(" · ", toggle);
+      }
       credits.append(row);
-    }
+    });
     credits.hidden = !images.length;
+    reserveHeroSpace();
+    addEventListener("resize", reserveHeroSpace);
+    document.fonts?.ready.then(reserveHeroSpace);
   } catch (error) {
     document.querySelector("canvas")?.remove();
     sheet.textContent = error.message || "Could not load this image.";
@@ -35,6 +64,21 @@ window.setup = async function () {
     document.dispatchEvent(new Event("sketchready"));
   }
 };
+
+// The hero centres its text against the figure, so the figure keeps the height it has
+// with every credit open. Opening or closing a credit then moves nothing beside it.
+function reserveHeroSpace() {
+  const figure = document.querySelector(".hero > figure");
+  if (!figure) return;
+  figure.style.minHeight = "";
+  if (matchMedia("(max-width: 850px)").matches) return;
+  const closed = [...figure.querySelectorAll("#credits .more")]
+    .filter(button => button.getAttribute("aria-expanded") === "false");
+  closed.forEach(button => button.click());
+  const height = figure.getBoundingClientRect().height;
+  closed.forEach(button => button.click());
+  figure.style.minHeight = Math.ceil(height) + "px";
+}
 
 // Emphasize the library calls while keeping the copied text unchanged.
 function showCode(element, code) {
